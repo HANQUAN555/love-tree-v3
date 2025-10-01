@@ -1,0 +1,15 @@
+# 确保文本文件使用UTF-8编码
+*.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+
+# 确保二进制文件被正确处理
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 确保 UTF-8 编码声明在最前面 -->
+    <meta charset="UTF-8">
+    <!-- 添加 HTTP 等效声明以确保兼容性 -->
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>一封情书</title>
+    <link rel="icon" type="image/x-icon" href="https://i.loli.net/2021/06/03/lFg2V4WUcmkB98G.png">
+    <meta name="language" content="zh-CN">
+    <meta name="title" content="小孙同学">
+    <meta name="github" content="https://github.com/sun0225SUN/Awesome-Love-Code">
+    <meta name="describe" content="收集不易，您的star是我坚持的动力，同时也欢迎各位PR哦! ">
+    <link type="text/css" rel="stylesheet" href="./Love_files/default.css">
+    <script type="text/javascript" src="./Love_files/jquery.min.js"></script>
+    <script type="text/javascript" src="./Love_files/jscex.min.js"></script>
+    <script type="text/javascript" src="./Love_files/jscex-parser.js"></script>
+    <script type="text/javascript" src="./Love_files/jscex-jit.js"></script>
+    <script type="text/javascript" src="./Love_files/jscex-builderbase.min.js"></script>
+    <script type="text/javascript" src="./Love_files/jscex-async.min.js"></script>
+    <script type="text/javascript" src="./Love_files/jscex-async-powerpack.min.js"></script>
+    <script type="text/javascript" src="./Love_files/functions.js" charset="utf-8"></script>
+    <script type="text/javascript" src="./Love_files/love.js" charset="utf-8"></script>
+    
+    <!-- 防止缓存的meta标签 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+</head>
+
+<body>
+    <div id="main">
+        <div id="error">亲，您使用的浏览器无法支持即将显示的内容，请换成谷歌(<a
+                href="http://www.google.cn/chrome/intl/zh-CN/landing_chrome.html?hl=zh-CN&brand=CHMI">Chrome</a>)或者火狐(<a
+                href="http://firefox.com.cn/download/">Firefox</a>)浏览器哟~</div>
+        <div id="wrap">
+            <div id="text">
+                <div id="code">
+                    <span class="say">惊觉吗？</span><br><br>
+                    <span class="say">当你看见这段文字时，大抵满是诧异吧。</span><br>
+                    <span class="say">可我确是心悦于你，实不相瞒，</span><br>
+                    <span class="say">我也道不明是从何时起对你情根深种，</span><br>
+                    <span class="say">或许是上一学期，又或许是那暑日悠长，</span><br>
+                    <span class="say">你就这样悄然无息地入驻了我的心房。</span><br>
+                    <br>
+                    <span class="say">本学期在校园里再次与你相逢，</span><br>
+                    <span class="say">当我们初次同堂授课，</span><br>
+                    <span class="say">你投来目光的那一瞬，我的心跳如鼓，</span><br>
+                    <span class="say">甚至都不敢与你目光相接，</span><br>
+                    <span class="say">也就是在那时，我才无比笃定，</span><br>
+                    <span class="say">自己已然对你一往情深。</span><br>
+                    <br>
+                    <span class="say">今日这份饱含我心意的文字，我早已着手准备。</span><br>
+                    <span class="say">此刻心中陡然生出一股勇气，</span><br>
+                    <span class="say">才敢向你倾诉我的情愫。</span><br>
+                    <span class="say">借着些许酒意，将这段告白送达于你。</span><br>
+                    <br>
+                    <span class="say">若你对我并无那般心思，便无需回复，</span><br>
+                    <span class="say">权当我今夜是酒后痴语，</span><br>
+                    <span class="say">待明日，一切都回归我们最初的模样，</span><br>
+                    <span class="say">将此事尽皆忘却。</span><br>
+                    <br>
+                    <span class="say"><span class="space"></span> -- 你的心上人</span>
+                </div>
+            </div>
+            
+            <!-- 互动选择按钮 -->
+            <div class="btn-groups">
+                <div class="question-text">汪怡，你愿意做我的女朋友吗？</div>
+                <div class="heart-btn">
+                    <div id="yes" class="btn btn-a"><span>愿意</span></div>
+                </div>
+                <div class="heart-btn no-animation">
+                    <div id="no" class="btn btn-b btn-vertical"><span>不愿意</span></div>
+                </div>
+            </div>
+            
+            <canvas id="canvas" width="1100" height="680"></canvas>
+            
+            <!-- 弹窗 -->
+            <div id="modal" class="modal-overlay">
+                <div class="modal-content">
+                    <p id="modal-text"></p>
+                    <div class="modal-buttons" id="modal-buttons">
+                        <!-- 按钮将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <audio autoplay="autoplay" loop="loop">
+        <source src="love.mp3" type="audio/mpeg">
+    </audio>
+    <script type="text/javascript">
+         // 全局变量存储选择结果
+         var userChoice = null;
+         var choiceTime = null;
+         
+         // 弹窗功能
+         function showModal(text, callback, showCancel = false) {
+             document.getElementById('modal-text').innerText = text;
+             
+             // 清空按钮容器
+             const buttonsContainer = document.getElementById('modal-buttons');
+             buttonsContainer.innerHTML = '';
+             
+             // 添加确定按钮
+             const confirmBtn = document.createElement('button');
+             confirmBtn.className = 'modal-btn modal-btn-confirm';
+             confirmBtn.textContent = '确定';
+             confirmBtn.onclick = closeModal;
+             buttonsContainer.appendChild(confirmBtn);
+             
+             // 根据需要添加取消按钮
+             if (showCancel) {
+                 const cancelBtn = document.createElement('button');
+                 cancelBtn.className = 'modal-btn modal-btn-cancel';
+                 cancelBtn.textContent = '取消';
+                 cancelBtn.onclick = cancelModal;
+                 buttonsContainer.appendChild(cancelBtn);
+             }
+             
+             document.getElementById('modal').style.display = 'block';
+             window.modalCallback = callback;
+         }
+         
+         function closeModal() {
+             document.getElementById('modal').style.display = 'none';
+             if (window.modalCallback) {
+                 window.modalCallback();
+                 window.modalCallback = null;
+             }
+         }
+         
+         function cancelModal() {
+             document.getElementById('modal').style.display = 'none';
+             // 取消时不执行回调，按钮重新显示
+             window.modalCallback = null;
+         }
+         
+         // 记录选择并发送通知
+         function recordChoice(choice) {
+             userChoice = choice;
+             choiceTime = new Date().toLocaleString();
+             
+             // 发送选择通知到控制台（开发者可以看到）
+             console.log('=== 用户选择通知 ===');
+             console.log('选择结果:', choice);
+             console.log('选择时间:', choiceTime);
+             console.log('==================');
+             
+             // 自动发送邮件通知
+             sendEmailNotification(choice, choiceTime);
+             
+             // 在页面标题中显示选择结果（隐蔽的通知方式）
+             if (choice === '愿意') {
+                 document.title = '💕 她选择了：愿意！';
+             } else {
+                 document.title = '💔 她选择了：不愿意...';
+             }
+         }
+         
+         // 发送邮件通知函数
+         function sendEmailNotification(choice, time) {
+             // 使用更简单可靠的方式发送邮件通知
+             const emailData = {
+                 choice: choice,
+                 time: time,
+                 url: window.location.href,
+                 message: choice === '愿意' ? '🎉 恭喜！她愿意了！' : '💔 她选择了不愿意...'
+             };
+             
+             // 方案1：使用FormSubmit服务（免费且可靠）
+             const formData = new FormData();
+             formData.append('_to', '3051976434@qq.com');
+             formData.append('_subject', '💕 爱情表白页面 - 选择结果通知');
+             formData.append('_template', 'table');
+             formData.append('选择结果', choice);
+             formData.append('选择时间', time);
+             formData.append('页面地址', window.location.href);
+             formData.append('状态', emailData.message);
+             
+             fetch('https://formsubmit.co/3051976434@qq.com', {
+                 method: 'POST',
+                 body: formData
+             }).then(function(response) {
+                 console.log('邮件通知已发送');
+             }).catch(function(error) {
+                 console.log('使用备用邮件方案');
+                 // 备用方案：使用Netlify Forms
+                 const netlifyData = new FormData();
+                 netlifyData.append('form-name', 'love-notification');
+                 netlifyData.append('email', '3051976434@qq.com');
+                 netlifyData.append('choice', choice);
+                 netlifyData.append('time', time);
+                 netlifyData.append('url', window.location.href);
+                 
+                 fetch('/', {
+                     method: 'POST',
+                     headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                     body: new URLSearchParams(netlifyData).toString()
+                 }).catch(function() {
+                     // 最终备用方案：记录到localStorage，可以手动查看
+                     const notificationData = {
+                         choice: choice,
+                         time: time,
+                         url: window.location.href,
+                         timestamp: Date.now()
+                     };
+                     localStorage.setItem('love_choice_' + Date.now(), JSON.stringify(notificationData));
+                     console.log('选择结果已保存到本地存储，可在开发者工具中查看');
+                 });
+             });
+         }
+         
+         // 获取选择结果的函数（可以在控制台调用）
+         function getChoice() {
+             if (userChoice) {
+                 console.log('选择结果:', userChoice);
+                 console.log('选择时间:', choiceTime);
+                 return {choice: userChoice, time: choiceTime};
+             } else {
+                 console.log('用户还没有做出选择');
+                 return null;
+             }
+         }
+         
+         // 按钮点击事件
+         document.addEventListener('DOMContentLoaded', function() {
+             // 固定40秒后显示按钮
+             setTimeout(function() {
+                 var btnGroups = document.querySelector('.btn-groups');
+                 btnGroups.style.display = 'block';
+                 setTimeout(function() {
+                     btnGroups.classList.add('show');
+                 }, 100);
+             }, 40000); // 40秒 = 40000毫秒
+             
+             document.getElementById('yes').addEventListener('click', function() {
+                 recordChoice('愿意');
+                 showModal('我就知道你一定会愿意的！🥰💖✨🎉', function() {
+                     // 隐藏按钮，让爱心树继续生长
+                     document.querySelector('.btn-groups').style.display = 'none';
+                     // 触发烟花效果
+                     createFireworks();
+                 });
+             });
+             
+             document.getElementById('no').addEventListener('click', function() {
+                 recordChoice('不愿意');
+                 showModal('不愿意？那我再问一遍... 🥺', function() {
+                     showModal('你真的不愿意吗？😢💔', function() {
+                         showModal('我不相信！😤💢', function() {
+                             showModal('你一定是害羞了对不对？😊💕', function() {
+                                 showModal('那我就当你愿意了！🥰💖✨', function() {
+                                     // 最终还是隐藏按钮
+                                     document.querySelector('.btn-groups').style.display = 'none';
+                                     // 更新最终选择为愿意
+                                     recordChoice('愿意（最终）');
+                                 });
+                             }, true); // 添加取消按钮
+                         }, true); // 添加取消按钮
+                     }, true); // 添加取消按钮
+                 }, true); // 添加取消按钮
+             });
+         });
+         
+         // 在控制台显示使用说明
+         console.log('=== 选择通知系统 ===');
+         console.log('使用方法：');
+         console.log('1. 用户做出选择后，会自动记录并显示在控制台');
+         console.log('2. 页面标题会显示选择结果');
+         console.log('3. 在控制台输入 getChoice() 可以查看选择结果');
+         console.log('==================');
+     </script>
+
+    <script>
+        (function () {
+            var canvas = $('#canvas');
+
+            if (!canvas[0].getContext) {
+                $("#error").show();
+                return false;
+            }
+
+            var width = canvas.width();
+            var height = canvas.height();
+
+            canvas.attr("width", width);
+            canvas.attr("height", height);
+
+            var opts = {
+                seed: {
+                    x: width / 2 - 20,
+                    color: "rgb(190, 26, 37)",
+                    scale: 2
+                },
+                branch: [
+                    [535, 680, 570, 250, 500, 200, 30, 100, [
+                        [540, 500, 455, 417, 340, 400, 13, 100, [
+                            [450, 435, 434, 430, 394, 395, 2, 40]
+                        ]],
+                        [550, 445, 600, 356, 680, 345, 12, 100, [
+                            [578, 400, 648, 409, 661, 426, 3, 80]
+                        ]],
+                        [539, 281, 537, 248, 534, 217, 3, 40],
+                        [546, 397, 413, 247, 328, 244, 9, 80, [
+                            [427, 286, 383, 253, 371, 205, 2, 40],
+                            [498, 345, 435, 315, 395, 330, 4, 60]
+                        ]],
+                        [546, 357, 608, 252, 678, 221, 6, 100, [
+                            [590, 293, 646, 277, 648, 271, 2, 80]
+                        ]]
+                    ]]
+                ],
+                bloom: {
+                    num: 700,
+                    width: 1080,
+                    height: 650,
+                },
+                footer: {
+                    width: 1200,
+                    height: 5,
+                    speed: 10,
+                }
+            }
+
+            var tree = new Tree(canvas[0], width, height, opts);
+            var seed = tree.seed;
+            var foot = tree.footer;
+            var hold = 1;
+
+            canvas.click(function (e) {
+                var offset = canvas.offset(), x, y;
+                x = e.pageX - offset.left;
+                y = e.pageY - offset.top;
+                if (seed.hover(x, y)) {
+                    hold = 0;
+                    canvas.unbind("click");
+                    canvas.unbind("mousemove");
+                    canvas.removeClass('hand');
+                }
+            }).mousemove(function (e) {
+                var offset = canvas.offset(), x, y;
+                x = e.pageX - offset.left;
+                y = e.pageY - offset.top;
+                canvas.toggleClass('hand', seed.hover(x, y));
+            });
+
+            var seedAnimate = eval(Jscex.compile("async", function () {
+                seed.draw();
+                while (hold) {
+                    $await(Jscex.Async.sleep(10));
+                }
+                while (seed.canScale()) {
+                    seed.scale(0.95);
+                    $await(Jscex.Async.sleep(10));
+                }
+                while (seed.canMove()) {
+                    seed.move(0, 2);
+                    foot.draw();
+                    $await(Jscex.Async.sleep(10));
+                }
+            }));
+
+            var growAnimate = eval(Jscex.compile("async", function () {
+                do {
+                    tree.grow();
+                    $await(Jscex.Async.sleep(10));
+                } while (tree.canGrow());
+            }));
+
+            var flowAnimate = eval(Jscex.compile("async", function () {
+                do {
+                    tree.flower(2);
+                    $await(Jscex.Async.sleep(10));
+                } while (tree.canFlower());
+            }));
+
+            var moveAnimate = eval(Jscex.compile("async", function () {
+                tree.snapshot("p1", 240, 0, 610, 680);
+                while (tree.move("p1", 500, 0)) {
+                    foot.draw();
+                    $await(Jscex.Async.sleep(10));
+                }
+                foot.draw();
+                tree.snapshot("p2", 500, 0, 610, 680);
+
+                // 会有闪烁不得意这样做, (＞﹏＜)
+                canvas.parent().css("background", "url(" + tree.toDataURL('image/png') + ")");
+                canvas.css("background", "#ffc0cb");
+                $await(Jscex.Async.sleep(300));
+                canvas.css("background", "none");
+            }));
+
+            var jumpAnimate = eval(Jscex.compile("async", function () {
+                var ctx = tree.ctx;
+                while (true) {
+                    tree.ctx.clearRect(0, 0, width, height);
+                    tree.jump();
+                    foot.draw();
+                    $await(Jscex.Async.sleep(25));
+                }
+            }));
+
+            var textAnimate = eval(Jscex.compile("async", function () {
+                var together = new Date();
+                together.setFullYear(2001, 02, 25);
+                together.setHours(0);
+                together.setMinutes(0);
+                together.setSeconds(0);
+                together.setMilliseconds(0);
+
+                $("#code").show().typewriter();
+                $("#clock-box").fadeIn(500);
+                while (true) {
+                    timeElapse(together);
+                    $await(Jscex.Async.sleep(1000));
+                }
+            }));
+
+            var runAsync = eval(Jscex.compile("async", function () {
+                $await(seedAnimate());
+                $await(growAnimate());
+                $await(flowAnimate());
+                $await(moveAnimate());
+
+                textAnimate().start();
+
+                $await(jumpAnimate());
+            }));
+
+            runAsync().start();
+        })();
+    </script>
+
+    <!-- 烟花效果 -->
+    <script>
+        function createFireworks() {
+            // 创建烟花容器
+            const fireworksContainer = document.createElement('div');
+            fireworksContainer.id = 'fireworks-container';
+            fireworksContainer.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                pointer-events: none;
+                z-index: 9999;
+                overflow: hidden;
+            `;
+            document.body.appendChild(fireworksContainer);
+
+            // 烟花粒子类
+            class Firework {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.particles = [];
+                    this.colors = ['#ff69b4', '#ff1493', '#ffd700', '#ff6347', '#00ff7f', '#1e90ff', '#ff69b4', '#dda0dd'];
+                    this.createParticles();
+                }
+
+                createParticles() {
+                    const particleCount = 30 + Math.random() * 20;
+                    for (let i = 0; i < particleCount; i++) {
+                        this.particles.push({
+                            x: this.x,
+                            y: this.y,
+                            vx: (Math.random() - 0.5) * 10,
+                            vy: (Math.random() - 0.5) * 10,
+                            life: 1,
+                            decay: Math.random() * 0.02 + 0.01,
+                            color: this.colors[Math.floor(Math.random() * this.colors.length)],
+                            size: Math.random() * 3 + 2
+                        });
+                    }
+                }
+
+                update() {
+                    this.particles = this.particles.filter(particle => {
+                        particle.x += particle.vx;
+                        particle.y += particle.vy;
+                        particle.vy += 0.1; // 重力
+                        particle.life -= particle.decay;
+                        return particle.life > 0;
+                    });
+                    return this.particles.length > 0;
+                }
+
+                draw(ctx) {
+                    this.particles.forEach(particle => {
+                        ctx.save();
+                        ctx.globalAlpha = particle.life;
+                        ctx.fillStyle = particle.color;
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = particle.color;
+                        ctx.beginPath();
+                        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                }
+            }
+
+            // 创建canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.cssText = `
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+            `;
+            fireworksContainer.appendChild(canvas);
+
+            const ctx = canvas.getContext('2d');
+            const fireworks = [];
+
+            // 创建多个烟花
+            function launchFirework() {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height * 0.6 + canvas.height * 0.1;
+                fireworks.push(new Firework(x, y));
+            }
+
+            // 动画循环
+            let animationId;
+            let startTime = Date.now();
+            function animate() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 更新和绘制烟花
+                for (let i = fireworks.length - 1; i >= 0; i--) {
+                    if (!fireworks[i].update()) {
+                        fireworks.splice(i, 1);
+                    } else {
+                        fireworks[i].draw(ctx);
+                    }
+                }
+
+                // 持续发射烟花
+                if (Date.now() - startTime < 8000) { // 8秒烟花秀
+                    if (Math.random() < 0.1) {
+                        launchFirework();
+                    }
+                    animationId = requestAnimationFrame(animate);
+                } else if (fireworks.length > 0) {
+                    animationId = requestAnimationFrame(animate);
+                } else {
+                    // 烟花结束，清理
+                    document.body.removeChild(fireworksContainer);
+                }
+            }
+
+            // 立即发射几个烟花
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => launchFirework(), i * 200);
+            }
+
+            animate();
+        }
+    </script>
+
+</body>
+
+</html>
